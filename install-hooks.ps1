@@ -5,7 +5,7 @@ Adds (or with -Uninstall removes) the Claude Code hooks that feed the
 settings.json is written next to it first.
 
 Each hook is one Git Bash line using only bash builtins: it keeps the first
-2000 bytes of the hook's JSON and writes them to %LOCALAPPDATA%\claude-tray\.
+2000 bytes of the hook's JSON and writes them to %LOCALAPPDATA%\windhawk-claude-code-usage\.
 The mod creates that folder while it runs and deletes it when it stops; the
 hooks never create it, so they write nothing while the mod is off.
 
@@ -19,8 +19,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$marker = 'claude-tray'
-$command = 'IFS= read -rN 2000 j; printf %s "$j" > "$LOCALAPPDATA/claude-tray/${EPOCHREALTIME/./}-$$.json" 2>/dev/null; exit 0'
+# Matches this script's hooks, including ones from versions that used the
+# old claude-tray folder, so re-running replaces them.
+$marker = '/claude-tray/|/windhawk-claude-code-usage/'
+$command = 'IFS= read -rN 2000 j; printf %s "$j" > "$LOCALAPPDATA/windhawk-claude-code-usage/${EPOCHREALTIME/./}-$$.json" 2>/dev/null; exit 0'
 
 # Event -> matcher ('' = all).
 $events = [ordered]@{
@@ -41,7 +43,7 @@ if (Test-Path $SettingsPath) {
     if ($raw.Trim()) {
         $settings = $raw | ConvertFrom-Json -AsHashtable
     }
-    Copy-Item $SettingsPath "$SettingsPath.bak-claude-tray" -Force
+    Copy-Item $SettingsPath "$SettingsPath.bak-claude-code-usage" -Force
 }
 if (-not $settings.Contains('hooks')) {
     $settings['hooks'] = [ordered]@{}
@@ -52,7 +54,7 @@ $hooks = $settings['hooks']
 foreach ($name in @($hooks.Keys)) {
     $kept = @(
         foreach ($group in $hooks[$name]) {
-            $group['hooks'] = @($group['hooks'] | Where-Object { "$($_['command'])" -notlike "*$marker*" })
+            $group['hooks'] = @($group['hooks'] | Where-Object { "$($_['command'])" -notmatch $marker })
             if ($group['hooks'].Count -gt 0) { $group }
         }
     )
@@ -71,4 +73,4 @@ if ($hooks.Count -eq 0) { $settings.Remove('hooks') }
 
 $settings | ConvertTo-Json -Depth 64 | Set-Content $SettingsPath -Encoding utf8NoBOM
 if ($Uninstall) { "Removed Claude Code Usage hooks from $SettingsPath" }
-else { "Added Claude Code Usage hooks to $SettingsPath (backup: $SettingsPath.bak-claude-tray)" }
+else { "Added Claude Code Usage hooks to $SettingsPath (backup: $SettingsPath.bak-claude-code-usage)" }

@@ -48,7 +48,7 @@ Hooks work in the Claude Code CLI, the desktop app's Code tab, and the VS Code
 and JetBrains extensions.
 
 Each hook writes the first 2000 bytes of its event to
-`%LOCALAPPDATA%\claude-tray`. The mod creates that folder when it starts,
+`%LOCALAPPDATA%\windhawk-claude-code-usage`. The mod creates that folder when it starts,
 reads and deletes the events, and deletes the folder when it stops. The hooks
 never create the folder, so they write nothing while the mod is off.
 
@@ -114,9 +114,9 @@ second at a time.
 
 ## Tests
 
-`tests/selftest.cpp` checks the event parser, the session rules and the usage
-parser. Build it with the compiler that ships with Windhawk; the command is at
-the top of the file.
+`tests/selftest.cpp` checks the event parser, the session rules, the usage
+parser and the event folder path. Build it with the compiler that ships with
+Windhawk; the command is at the top of the file.
 
 ## License
 

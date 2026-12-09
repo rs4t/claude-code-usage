@@ -67,6 +67,15 @@ int main() {
     assert(FormatDuration(14 * 60) == L"14m");
     assert(FormatDuration(2 * 3600 + 14 * 60 + 59) == L"2h 14m");
     assert(FormatDuration(3 * 86400 + 5 * 3600) == L"3d 5h");
+    // Without LOCALAPPDATA the event folder path must be empty, never a bare
+    // "\..." path that would point at the root of the current drive.
+    SetEnvironmentVariableW(L"LOCALAPPDATA", nullptr);
+    assert(EventDir().empty());
+    RemoveEventDir(EventDir());  // Must do nothing.
+    SetEnvironmentVariableW(L"LOCALAPPDATA", L"C:\\Users\\x\\AppData\\Local");
+    assert(EventDir() ==
+           L"C:\\Users\\x\\AppData\\Local\\windhawk-claude-code-usage");
+
     puts("selftest ok");
     return 0;
 }
