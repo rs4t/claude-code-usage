@@ -1,11 +1,13 @@
 #Requires -Version 7
 <#
 Adds (or with -Uninstall removes) the Claude Code hooks that feed the
-"Claude Code Tray" Windhawk mod. Existing hooks are kept. A backup of
+"Claude Code Usage" Windhawk mod. Existing hooks are kept. A backup of
 settings.json is written next to it first.
 
 Each hook is one Git Bash line using only bash builtins: it keeps the first
 2000 bytes of the hook's JSON and writes them to %LOCALAPPDATA%\claude-tray\.
+The mod creates that folder while it runs and deletes it when it stops; the
+hooks never create it, so they write nothing while the mod is off.
 
   pwsh -File install-hooks.ps1                 # install / update
   pwsh -File install-hooks.ps1 -Uninstall      # remove
@@ -67,7 +69,6 @@ if (-not $Uninstall) {
 }
 if ($hooks.Count -eq 0) { $settings.Remove('hooks') }
 
-New-Item -ItemType Directory -Force (Join-Path $env:LOCALAPPDATA 'claude-tray') | Out-Null
 $settings | ConvertTo-Json -Depth 64 | Set-Content $SettingsPath -Encoding utf8NoBOM
-if ($Uninstall) { "Removed Claude Code Tray hooks from $SettingsPath" }
-else { "Added Claude Code Tray hooks to $SettingsPath (backup: $SettingsPath.bak-claude-tray)" }
+if ($Uninstall) { "Removed Claude Code Usage hooks from $SettingsPath" }
+else { "Added Claude Code Usage hooks to $SettingsPath (backup: $SettingsPath.bak-claude-tray)" }
