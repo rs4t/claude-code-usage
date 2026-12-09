@@ -1,7 +1,7 @@
 // ==WindhawkMod==
 // @id              claude-code-usage
 // @name            Claude Code Usage
-// @description     Taskbar widget with your Claude Code 5-hour usage and whether a session is working, waiting for you, or done
+// @description     Live Claude Code session status (working, waiting for you, done) and your 5-hour usage in a small taskbar widget, with a Fluent panel for details
 // @version         1.0
 // @author          rs4t
 // @github          https://github.com/rs4t
